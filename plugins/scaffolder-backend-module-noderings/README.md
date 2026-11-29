@@ -82,4 +82,9 @@ Input: `zoneId`, `name`, `type`, `ttl` (default 300), `values`, `allowOverwrite`
 `false`). Refuses to replace an existing, different record set with the same name and type unless
 `allowOverwrite` is true; does nothing when the record set already has these values.
 
+`name` is relative to the zone (`www`, `@` for the apex) or fully qualified (`www.example.com`,
+with or without the final dot); output `name` is the zone-relative name. Values are compared the
+way the API stores them, so `hello` matches the stored TXT value `"hello"` and
+`target.example.com` matches `target.example.com.`.
+
 License: Apache-2.0. Source: <https://github.com/noderings/backstage-plugins>.

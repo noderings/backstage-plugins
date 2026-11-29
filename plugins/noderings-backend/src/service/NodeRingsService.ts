@@ -196,7 +196,8 @@ export class DefaultNodeRingsService implements NodeRingsService {
   async listDnsRecords(zoneId: string): Promise<DnsRecordSummary[]> {
     const api = this.#api();
     const out: DnsRecordSummary[] = [];
-    const pageSize = 500;
+    // The API accepts at most 100 records per page.
+    const pageSize = 100;
     for (let page = 0; out.length < MAX_DNS_RECORDS; page++) {
       const res = await api.dnsRecord.listDnsRecords(zoneId, {
         page,

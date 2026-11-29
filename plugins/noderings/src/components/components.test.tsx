@@ -9,6 +9,7 @@ import { MockNodeRingsApi } from '../../dev/mockApi';
 import { VirtualMachinesCard } from './VirtualMachinesCard';
 import { VirtualMachinesContent } from './VirtualMachinesContent';
 import { StatusChip } from './StatusChip';
+import { TagChips } from './TagChips';
 
 const entity: Entity = {
   apiVersion: 'backstage.io/v1alpha1',
@@ -230,5 +231,17 @@ describe('StatusChip', () => {
   ])('%s', async (status, label) => {
     await renderInTestApp(<StatusChip status={status} />);
     expect(screen.getByText(label)).toBeInTheDocument();
+  });
+});
+
+describe('TagChips', () => {
+  it('shows a dash without tags and the full tag on hover', async () => {
+    const long = 'backstage-default-resource-a-rather-long-server-name';
+    const { rerender } = await renderInTestApp(<TagChips tags={[]} />);
+    expect(screen.getByText('–')).toBeInTheDocument();
+    rerender(<TagChips tags={[long]} maxWidth={120} />);
+    const chip = screen.getByText(long);
+    fireEvent.mouseOver(chip);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(long);
   });
 });

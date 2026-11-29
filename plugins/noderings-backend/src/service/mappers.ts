@@ -37,7 +37,14 @@ export function toSnapshotSummary(s: Snapshot): SnapshotSummary {
     id: s.id ?? s.snapshotId ?? '',
     name: s.name || undefined,
     description: s.description || undefined,
-    status: s.snapshotStatus || undefined,
+    // A new snapshot is SNAPSHOT_STATUS_ACTIVE while it is still being taken;
+    // show the operation status until the operation has completed.
+    status:
+      s.operationStatus &&
+      s.operationStatus !== 'SNAPSHOT_OPERATION_STATUS_COMPLETED' &&
+      s.operationStatus !== 'SNAPSHOT_OPERATION_STATUS_UNSPECIFIED'
+        ? s.operationStatus
+        : s.snapshotStatus || undefined,
     createdAt: s.createdAt || s.timestamps?.createTime || undefined,
   };
 }

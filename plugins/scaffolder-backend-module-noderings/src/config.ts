@@ -35,7 +35,11 @@ export function readScaffolderConfig(
 /** The part of the SDK client the actions use. */
 export type NodeRingsClient = Pick<
   NodeRings,
-  'virtualMachine' | 'dnsRecord' | 'marketplace' | 'waitForVirtualMachineStatus'
+  | 'virtualMachine'
+  | 'dnsZone'
+  | 'dnsRecord'
+  | 'marketplace'
+  | 'waitForVirtualMachineStatus'
 >;
 
 /** Returns the SDK client for the actions. */

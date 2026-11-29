@@ -46,6 +46,19 @@ yarn --cwd packages/app add @noderings/backstage-plugin-noderings
 yarn --cwd packages/backend add @noderings/backstage-plugin-noderings-backend @noderings/backstage-plugin-scaffolder-backend-module-noderings
 ```
 
+Apps created with `@backstage/create-app` 0.9 or later set `npmMinimalAgeGate: 3d` in
+`.yarnrc.yml`, so Yarn refuses a package version until it is three days old (`The version for
+tag "latest" is quarantined`). To install a fresh release, add the packages to
+`npmPreapprovedPackages`:
+
+```yaml
+# .yarnrc.yml
+npmPreapprovedPackages:
+  - '@backstage/*'
+  - '@noderings/*'
+  - noderings
+```
+
 ```ts
 // packages/backend/src/index.ts
 backend.add(import('@noderings/backstage-plugin-noderings-backend'));
@@ -177,7 +190,7 @@ registration to you (commented `publish:github` and `catalog:register` steps). R
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `noderings:vm:create`         | **Orders a billed server.** Checks the plan and region allowlists, sends the order with an idempotency key stored in a task checkpoint (a retried task never orders a second server), tags it for the entity and waits until it runs. Dry run reads the plan and orders nothing.                                 |
 | `noderings:vm:delete`         | **Permanent.** Only registered with `scaffolder.allowDelete: true`, only for servers with a `backstage-` tag, and only when `confirmHostname` matches. Snapshots and backups are deleted with the server; if it is the last server on its subscription, the subscription is cancelled with a final usage charge. |
-| `noderings:dns:record:upsert` | Writes an `A`, `AAAA`, `CNAME`, `MX` or `TXT` record set. Refuses to replace a different existing record set unless `allowOverwrite: true`.                                                                                                                                                                      |
+| `noderings:dns:record:upsert` | Writes an `A`, `AAAA`, `CNAME`, `MX` or `TXT` record set. Takes `www`, `@` or a full name (`www.example.com`). Refuses to replace a different existing record set unless `allowOverwrite: true`; a rerun with the same values changes nothing.                                                                   |
 
 Billing: servers are billed from the moment they are created. Usage-billed (hourly) plans need
 prepaid credit; if the credit is too low, the action fails with the API's message, which states

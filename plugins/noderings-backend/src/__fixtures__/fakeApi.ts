@@ -16,6 +16,20 @@ export function fakeFetch(handler: Handler) {
     const method = (init?.method ?? 'GET').toUpperCase();
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     calls.push({ method, path: url.pathname, body });
+    // Like the real API: list endpoints accept at most 100 items per page.
+    const size = Number(
+      url.searchParams.get('pageSize') ?? url.searchParams.get('page_size'),
+    );
+    if (size > 100) {
+      return new Response(
+        JSON.stringify({
+          code: 3,
+          message:
+            'validation error:\n - page_size: must be greater than or equal to 0 and less than or equal to 100',
+        }),
+        { status: 400, headers: { 'content-type': 'application/json' } },
+      );
+    }
     const r = handler({
       method,
       path: url.pathname,
