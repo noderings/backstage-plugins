@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/noderings/backstage-plugins/compare/v0.1.0...v0.1.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* link the docs.noderings.com Backstage guide from each package README ([#9](https://github.com/noderings/backstage-plugins/issues/9)) ([b813f0a](https://github.com/noderings/backstage-plugins/commit/b813f0a468bc0498e746d2b1391d1c026e6ef38d))
+
 ## 0.1.0 (2026-11-29)
 
 
