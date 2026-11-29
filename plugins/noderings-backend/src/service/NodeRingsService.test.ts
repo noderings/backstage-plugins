@@ -129,6 +129,31 @@ describe('DefaultNodeRingsService', () => {
     ]);
   });
 
+  it('pages through DNS records 100 at a time', async () => {
+    const all = Array.from({ length: 150 }, (_, i) => ({
+      name: `r${i}`,
+      type: 'A',
+      ttl: 300,
+      rdata: ['203.0.113.1'],
+    }));
+    const { svc, calls } = make(req => {
+      const page = Number(req.query.get('page') ?? 0);
+      const size = Number(
+        req.query.get('pageSize') ?? req.query.get('page_size'),
+      );
+      return {
+        body: {
+          records: all.slice(page * size, (page + 1) * size),
+          totalCount: all.length,
+        },
+      };
+    });
+    const records = await svc.listDnsRecords('z1');
+    expect(records).toHaveLength(150);
+    expect(records[149].name).toBe('r149');
+    expect(calls).toHaveLength(2);
+  });
+
   it('reports health and caches it', async () => {
     const { svc, calls } = make();
     expect(await svc.health()).toEqual({

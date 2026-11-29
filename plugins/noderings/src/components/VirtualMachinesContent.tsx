@@ -11,7 +11,6 @@ import { useEntity } from '@backstage/plugin-catalog-react';
 import { usePermission } from '@backstage/plugin-permission-react';
 import Box from '@material-ui/core/Box';
 import Button from '@material-ui/core/Button';
-import Chip from '@material-ui/core/Chip';
 import Grid from '@material-ui/core/Grid';
 import Typography from '@material-ui/core/Typography';
 import RefreshIcon from '@material-ui/icons/Refresh';
@@ -25,6 +24,7 @@ import { DnsRecordsTable } from './DnsRecordsTable';
 import { PowerButton } from './PowerButton';
 import { SnapshotsTable } from './SnapshotsTable';
 import { StatusChip } from './StatusChip';
+import { TagChips } from './TagChips';
 import { statusCounts } from './VirtualMachinesCard';
 import { billing, date, location, size } from './format';
 import { useVirtualMachines } from './useVirtualMachines';
@@ -103,10 +103,6 @@ export function VirtualMachinesContent() {
         />
       ),
     },
-    {
-      title: 'Tags',
-      render: vm => vm.tags.map(t => <Chip key={t} label={t} size="small" />),
-    },
   ];
   if (showPower) {
     columns.push({
@@ -177,6 +173,12 @@ export function VirtualMachinesContent() {
         ]}
         detailPanel={({ rowData }) => (
           <Box px={4} pb={2}>
+            <Box display="flex" alignItems="center" py={1} style={{ gap: 8 }}>
+              <Typography variant="body2" color="textSecondary">
+                Tags
+              </Typography>
+              <TagChips tags={rowData.tags} maxWidth={400} />
+            </Box>
             <SnapshotsTable entityRef={entityRef} vmId={rowData.id} />
           </Box>
         )}
@@ -199,7 +201,7 @@ export function VirtualMachinesContent() {
           <InfoCard>
             <Typography variant="body2">
               Servers are <Link to="https://noderings.com">NodeRings</Link>{' '}
-              Compute Instances. Expand a row to see its snapshots.
+              Compute Instances. Expand a row to see its tags and snapshots.
               {value &&
                 !value.powerActionsEnabled &&
                 ' Start, stop and restart are turned off (noderings.allowPowerActions).'}

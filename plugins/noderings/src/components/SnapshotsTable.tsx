@@ -17,7 +17,8 @@ const columns: TableColumn<SnapshotSummary>[] = [
   {
     title: 'Status',
     render: s =>
-      s.status?.replace(/^SNAPSHOT_STATUS_/, '').toLowerCase() ?? '–',
+      s.status?.replace(/^SNAPSHOT_(OPERATION_)?STATUS_/, '').toLowerCase() ??
+      '–',
   },
   { title: 'Created', render: s => date(s.createdAt) },
 ];

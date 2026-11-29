@@ -89,7 +89,7 @@ describe('noderings backend plugin', () => {
     await request(server)
       .get('/api/noderings/health')
       .set('Authorization', mockCredentials.none.header())
-      .expect(200, { ok: true, organizationName: 'Example Org' });
+      .expect(200, { ok: true });
   });
 
   it('answers 503 on health when not configured', async () => {

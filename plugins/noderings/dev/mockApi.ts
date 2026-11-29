@@ -24,7 +24,7 @@ export const mockVirtualMachines: VirtualMachineSummary[] = [
     ipv6: '2001:db8::10',
     additionalIpv4: [],
     distro: 'DISTRO_UBUNTU_24_04',
-    tags: ['example-website', 'web'],
+    tags: ['example-website', 'backstage-default-component-example-website'],
     createdAt: '2026-11-02T09:14:00Z',
   },
   {
@@ -42,7 +42,7 @@ export const mockVirtualMachines: VirtualMachineSummary[] = [
     ipv6: '2001:db8::11',
     additionalIpv4: ['203.0.113.50'],
     distro: 'DISTRO_DEBIAN_13',
-    tags: ['example-website', 'web'],
+    tags: ['example-website', 'backstage-default-component-example-website'],
     createdAt: '2026-11-05T16:40:00Z',
   },
   {

@@ -6,7 +6,6 @@ import {
   type TableColumn,
 } from '@backstage/core-components';
 import Box from '@material-ui/core/Box';
-import Chip from '@material-ui/core/Chip';
 import IconButton from '@material-ui/core/IconButton';
 import Tooltip from '@material-ui/core/Tooltip';
 import Typography from '@material-ui/core/Typography';
@@ -28,15 +27,10 @@ const columns: TableColumn<VirtualMachineSummary>[] = [
     render: vm => <StatusChip status={vm.status} />,
   },
   { title: 'Location', render: vm => location(vm) },
-  { title: 'Provider', render: vm => vm.provider ?? '–' },
   {
     title: 'IPv4',
     cellStyle: { whiteSpace: 'nowrap' },
     render: vm => vm.ipv4 ?? '–',
-  },
-  {
-    title: 'Tags',
-    render: vm => vm.tags.map(t => <Chip key={t} label={t} size="small" />),
   },
 ];
 

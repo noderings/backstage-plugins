@@ -98,8 +98,10 @@ export async function createRouter(
   }
 
   router.get('/health', async (_req, res) => {
-    const body: HealthResponse = await nodeRings.health();
-    res.status(body.ok ? 200 : 503).json(body);
+    // Unauthenticated: report only whether the token works, not whose it is.
+    const { ok } = await nodeRings.health();
+    const body: HealthResponse = { ok };
+    res.status(ok ? 200 : 503).json(body);
   });
 
   router.get('/entity/virtual-machines', async (req, res) => {
