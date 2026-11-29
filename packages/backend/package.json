@@ -54,7 +54,7 @@
     "@noderings/backstage-plugin-scaffolder-backend-module-noderings": "workspace:^",
     "app": "link:../app",
     "better-sqlite3": "^12.0.0",
-    "node-gyp": "^10.0.0",
+    "node-gyp": "^13.1.0",
     "pg": "^8.11.3"
   },
   "devDependencies": {
