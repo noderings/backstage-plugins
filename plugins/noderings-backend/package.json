@@ -1,0 +1,73 @@
+{
+  "name": "@noderings/backstage-plugin-noderings-backend",
+  "version": "0.0.0",
+  "description": "Backstage backend plugin for NodeRings: serves the NodeRings virtual machines and DNS records of catalog entities, with permissions and caching.",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "publishConfig": {
+    "access": "public",
+    "main": "dist/index.cjs.js",
+    "types": "dist/index.d.ts"
+  },
+  "backstage": {
+    "role": "backend-plugin",
+    "pluginId": "noderings",
+    "pluginPackages": [
+      "@noderings/backstage-plugin-noderings",
+      "@noderings/backstage-plugin-noderings-backend",
+      "@noderings/backstage-plugin-noderings-common"
+    ]
+  },
+  "scripts": {
+    "start": "backstage-cli package start",
+    "build": "backstage-cli package build",
+    "lint": "backstage-cli package lint",
+    "test": "backstage-cli package test",
+    "clean": "backstage-cli package clean",
+    "prepack": "backstage-cli package prepack",
+    "postpack": "backstage-cli package postpack"
+  },
+  "dependencies": {
+    "@backstage/backend-plugin-api": "^1.12.0",
+    "@backstage/catalog-model": "^1.10.3",
+    "@backstage/errors": "^1.4.0",
+    "@backstage/plugin-catalog-node": "^3.0.0",
+    "@backstage/plugin-permission-common": "^0.9.13",
+    "@noderings/backstage-plugin-noderings-common": "workspace:^",
+    "express": "^4.14.0",
+    "express-promise-router": "^4.1.0",
+    "noderings": "^0.1.1",
+    "zod": "^3.25.76 || ^4.0.0"
+  },
+  "devDependencies": {
+    "@backstage/backend-defaults": "^0.19.1",
+    "@backstage/backend-test-utils": "^1.12.0",
+    "@backstage/cli": "^0.36.8",
+    "@types/express": "^4.17.6",
+    "@types/supertest": "^2.0.12",
+    "supertest": "^6.2.4"
+  },
+  "files": [
+    "dist",
+    "config.d.ts"
+  ],
+  "author": "NodeRings <partners@noderings.com>",
+  "homepage": "https://github.com/noderings/backstage-plugins/tree/main/plugins/noderings-backend#readme",
+  "bugs": {
+    "url": "https://github.com/noderings/backstage-plugins/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noderings/backstage-plugins",
+    "directory": "plugins/noderings-backend"
+  },
+  "keywords": [
+    "backstage",
+    "backstage-plugin",
+    "noderings",
+    "vps",
+    "infrastructure"
+  ],
+  "configSchema": "config.d.ts"
+}

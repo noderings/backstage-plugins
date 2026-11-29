@@ -1,0 +1,127 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --immutable
+      - run: yarn tsc
+      - run: yarn backstage-cli repo lint
+      - run: yarn prettier:check
+      - name: Package metadata is up to date (repo fix --publish)
+        run: yarn backstage-cli repo fix --publish --check
+
+  test:
+    name: Test (Node.js ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The Node.js versions Backstage 1.57 supports (root package.json engines).
+        node: ['24', '26']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: yarn
+      - run: yarn install --immutable
+      # Coverage thresholds (80 %) are in the root package.json "jest" field.
+      - run: yarn backstage-cli repo test --coverage
+        env:
+          CI: 'true'
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --immutable
+      - run: yarn tsc
+      - run: yarn build:all
+      - name: Pack the publishable packages
+        run: |
+          mkdir -p dist-packs
+          for p in noderings-common noderings-backend scaffolder-backend-module-noderings noderings; do
+            (cd "plugins/$p" && yarn pack -o "../../dist-packs/$p.tgz")
+          done
+          ls -l dist-packs
+      - name: publint
+        run: node scripts/publint.mjs dist-packs/*.tgz
+      - name: No workspace ranges left in the packed manifests
+        run: |
+          for f in dist-packs/*.tgz; do
+            if tar -xzOf "$f" package/package.json | grep -q '"workspace:'; then
+              echo "$f still has a workspace: range"; exit 1
+            fi
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: dist-packs/*.tgz
+          retention-days: 7
+
+  dev-app:
+    name: Dev app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --immutable
+      - run: yarn tsc
+      # Builds packages/app (feature discovery picks up the frontend plugin) and
+      # packages/backend (adds the backend plugin and the scaffolder module).
+      - run: yarn build:backend
+      - name: The backend starts and loads the plugins
+        run: |
+          yarn workspace backend start > backend.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -s localhost:7007/api/noderings/health > /dev/null && break
+            sleep 3
+          done
+          TOKEN=$(curl -s -X POST localhost:7007/api/auth/guest/refresh -H 'Content-Type: application/json' | jq -r .backstageIdentity.token)
+          curl -sf -H "Authorization: Bearer $TOKEN" localhost:7007/api/scaffolder/v2/actions | jq -r '.[].id' | tee actions.txt
+          grep -qx 'noderings:vm:create' actions.txt
+          grep -qx 'noderings:dns:record:upsert' actions.txt
+          for i in $(seq 1 20); do
+            curl -sf -H "Authorization: Bearer $TOKEN" localhost:7007/api/catalog/entities/by-name/template/default/noderings-vm > /dev/null && break
+            sleep 3
+          done
+          curl -sf -H "Authorization: Bearer $TOKEN" localhost:7007/api/catalog/entities/by-name/template/default/noderings-vm | jq -e '.spec.steps[0].action == "noderings:vm:create"'
+      - name: Backend log
+        if: always()
+        run: cat backend.log || true

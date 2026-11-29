@@ -1,0 +1,22 @@
+---
+# A service whose servers are found by tag.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: example-website
+  description: Example service running on NodeRings servers
+  annotations:
+    noderings.com/vm-tag: example-website
+    # noderings.com/dns-zone-id: <zone id>
+spec:
+  type: website
+  lifecycle: experimental
+  owner: guests
+  system: examples
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: examples
+spec:
+  owner: guests

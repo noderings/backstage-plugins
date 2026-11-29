@@ -1,0 +1,13 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ${{ values.name }}
+  description: NodeRings server ${{ values.name }}
+  annotations:
+    noderings.com/vm-tag: ${{ values.tag }}
+  links:
+    - url: https://noderings.com
+      title: NodeRings
+spec:
+  type: virtual-machine
+  owner: ${{ values.owner }}

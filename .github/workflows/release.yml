@@ -1,0 +1,111 @@
+name: release
+
+# On a vX.Y.Z tag: test, build and publish every package to npm with provenance,
+# in dependency order, then publish the draft GitHub release.
+#
+# Publishing uses npm trusted publishing (OIDC, no stored token). Each package's
+# trusted publisher on npm names this file (release.yml) and the environment
+# `noderings`. See RELEASING.md.
+#
+# The very first release (0.1.0) cannot use trusted publishing, because npm only
+# lets you add a trusted publisher to a package that exists. For that one run,
+# start this workflow by hand on the v0.1.0 tag with "first_publish" ticked and
+# a short-lived NPM_TOKEN secret in the `noderings` environment; delete the
+# secret right after.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      first_publish:
+        description: First release only - publish with the NPM_TOKEN secret instead of trusted publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: noderings
+      url: https://www.npmjs.com/package/@noderings/backstage-plugin-noderings
+    permissions:
+      contents: write # publish the GitHub release
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - name: Runs on a version tag
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/v*.*.*) ;;
+            *) echo "Run this workflow on a vX.Y.Z tag, not $GITHUB_REF"; exit 1 ;;
+          esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn tsc
+      - run: yarn build:all
+      - run: yarn backstage-cli repo test
+        env:
+          CI: 'true'
+      - name: Every package version equals the tag
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          for f in package.json plugins/*/package.json; do
+            got=$(node -p "require('./$f').version")
+            if [ "$got" != "$want" ]; then echo "$f is $got, tag is $GITHUB_REF_NAME"; exit 1; fi
+          done
+      - name: npm 11.5.1 or later (needed for trusted publishing)
+        run: npm install -g npm@11.21.3
+      # Trusted publishing exchanges the GitHub OIDC token itself. setup-node
+      # writes an .npmrc with _authToken=${NODE_AUTH_TOKEN} and always-auth;
+      # an empty token (or a deleted file still named by NPM_CONFIG_USERCONFIG)
+      # makes npm skip OIDC and fail with ENEEDAUTH. Replace it with a
+      # registry-only config and do not set NODE_AUTH_TOKEN.
+      - name: Publish to npm with provenance
+        env:
+          FIRST_PUBLISH: ${{ inputs.first_publish && 'true' || 'false' }}
+          FIRST_PUBLISH_TOKEN: ${{ inputs.first_publish && secrets.NPM_TOKEN || '' }}
+        run: |
+          unset NODE_AUTH_TOKEN
+          npmrc="${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
+          printf 'registry=https://registry.npmjs.org/\n' > "$npmrc"
+          if [ "$FIRST_PUBLISH" = "true" ]; then
+            if [ -z "$FIRST_PUBLISH_TOKEN" ]; then echo "first_publish needs the NPM_TOKEN secret"; exit 1; fi
+            printf '//registry.npmjs.org/:_authToken=%s\n' "$FIRST_PUBLISH_TOKEN" >> "$npmrc"
+          fi
+          npm --version
+          version="${GITHUB_REF_NAME#v}"
+          # Dependency order: common first, frontend last.
+          for p in noderings-common noderings-backend scaffolder-backend-module-noderings noderings; do
+            name=$(node -p "require('./plugins/$p/package.json').name")
+            if npm view "$name@$version" version > /dev/null 2>&1; then
+              echo "$name@$version is already on npm; skipping"
+              continue
+            fi
+            # yarn pack runs the Backstage prepack (dist entry points, config schema)
+            # and turns workspace:^ ranges into real versions.
+            (cd "plugins/$p" && yarn pack -o package.tgz)
+            npm publish "plugins/$p/package.tgz" --provenance --access public
+          done
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes --title "$GITHUB_REF_NAME"
+          fi

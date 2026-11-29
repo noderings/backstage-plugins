@@ -1,0 +1,91 @@
+{
+  "name": "@noderings/backstage-plugin-noderings",
+  "version": "0.0.0",
+  "description": "Backstage frontend plugin for NodeRings: show the NodeRings virtual machines, snapshots and DNS records of catalog entities.",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "package.json": [
+        "package.json"
+      ]
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "backstage": {
+    "role": "frontend-plugin",
+    "pluginId": "noderings",
+    "pluginPackages": [
+      "@noderings/backstage-plugin-noderings",
+      "@noderings/backstage-plugin-noderings-backend",
+      "@noderings/backstage-plugin-noderings-common"
+    ]
+  },
+  "sideEffects": false,
+  "scripts": {
+    "start": "backstage-cli package start",
+    "build": "backstage-cli package build",
+    "lint": "backstage-cli package lint",
+    "test": "backstage-cli package test",
+    "clean": "backstage-cli package clean",
+    "prepack": "backstage-cli package prepack",
+    "postpack": "backstage-cli package postpack"
+  },
+  "dependencies": {
+    "@backstage/catalog-model": "^1.10.3",
+    "@backstage/core-components": "^0.18.16",
+    "@backstage/errors": "^1.4.0",
+    "@backstage/filter-predicates": "^0.2.1",
+    "@backstage/frontend-plugin-api": "^1.0.0",
+    "@backstage/plugin-catalog-react": "^4.0.0",
+    "@backstage/plugin-permission-react": "^0.5.7",
+    "@material-ui/core": "^4.12.4",
+    "@material-ui/icons": "^4.11.3",
+    "@noderings/backstage-plugin-noderings-common": "workspace:^",
+    "react-use": "^17.2.4"
+  },
+  "peerDependencies": {
+    "react": "^16.13.1 || ^17.0.0 || ^18.0.0"
+  },
+  "devDependencies": {
+    "@backstage/cli": "^0.36.8",
+    "@backstage/frontend-defaults": "^0.5.8",
+    "@backstage/frontend-dev-utils": "^1.0.0",
+    "@backstage/frontend-test-utils": "^1.0.0",
+    "@backstage/plugin-permission-common": "^0.9.13",
+    "@testing-library/dom": "^10.0.0",
+    "@testing-library/jest-dom": "^6.0.0",
+    "@testing-library/react": "^16.0.0",
+    "@testing-library/user-event": "^14.0.0",
+    "msw": "^2.0.0",
+    "react": "^16.13.1 || ^17.0.0 || ^18.0.0",
+    "swr": "^2"
+  },
+  "files": [
+    "dist"
+  ],
+  "author": "NodeRings <partners@noderings.com>",
+  "homepage": "https://github.com/noderings/backstage-plugins/tree/main/plugins/noderings#readme",
+  "bugs": {
+    "url": "https://github.com/noderings/backstage-plugins/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noderings/backstage-plugins",
+    "directory": "plugins/noderings"
+  },
+  "keywords": [
+    "backstage",
+    "backstage-plugin",
+    "noderings",
+    "vps",
+    "infrastructure"
+  ]
+}

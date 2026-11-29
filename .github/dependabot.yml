@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    groups:
+      # Backstage packages move together; versions-bump.yml also bumps them monthly.
+      backstage:
+        patterns: ['@backstage/*']
+      material-ui:
+        patterns: ['@material-ui/*']
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    groups:
+      github-actions:
+        patterns: ['*']
