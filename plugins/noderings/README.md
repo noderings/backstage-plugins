@@ -16,6 +16,8 @@ machines (Compute Instances) of a catalog entity on its page:
 [`@noderings/backstage-plugin-noderings-backend`](https://www.npmjs.com/package/@noderings/backstage-plugin-noderings-backend).**
 The browser never calls the NodeRings API; the backend holds the token.
 
+Full guide: <https://docs.noderings.com/docs/client-guides/backstage>
+
 ## Install
 
 New frontend system, Backstage 1.57 or later:

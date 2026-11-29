@@ -6,6 +6,8 @@ machines, snapshots and DNS records of catalog entities to
 using the official [`noderings`](https://www.npmjs.com/package/noderings) SDK. The NodeRings
 token stays here.
 
+Full guide: <https://docs.noderings.com/docs/client-guides/backstage>
+
 ## Install
 
 New backend system:
