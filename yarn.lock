@@ -7196,9 +7196,9 @@ __metadata:
     "@backstage/plugin-catalog-node": "npm:^3.0.0"
     "@backstage/plugin-permission-common": "npm:^0.9.13"
     "@noderings/backstage-plugin-noderings-common": "workspace:^"
-    "@types/express": "npm:^4.17.6"
+    "@types/express": "npm:^5.0.6"
     "@types/supertest": "npm:^2.0.12"
-    express: "npm:^4.14.0"
+    express: "npm:^5.3.0"
     express-promise-router: "npm:^4.1.0"
     noderings: "npm:^0.1.1"
     supertest: "npm:^6.2.4"
@@ -11412,7 +11412,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/express@npm:*":
+"@types/express@npm:*, @types/express@npm:^5.0.6":
   version: 5.0.6
   resolution: "@types/express@npm:5.0.6"
   dependencies:
@@ -17723,7 +17723,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"express@npm:^5.2.1":
+"express@npm:^5.2.1, express@npm:^5.3.0":
   version: 5.3.0
   resolution: "express@npm:5.3.0"
   dependencies:
