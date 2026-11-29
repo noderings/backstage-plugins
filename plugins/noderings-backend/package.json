@@ -1,6 +1,6 @@
 {
   "name": "@noderings/backstage-plugin-noderings-backend",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Backstage backend plugin for NodeRings: serves the NodeRings virtual machines and DNS records of catalog entities, with permissions and caching.",
   "license": "Apache-2.0",
   "main": "src/index.ts",
