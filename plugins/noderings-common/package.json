@@ -1,6 +1,6 @@
 {
   "name": "@noderings/backstage-plugin-noderings-common",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Annotations, permissions and types shared by the NodeRings Backstage plugins.",
   "license": "Apache-2.0",
   "main": "src/index.ts",

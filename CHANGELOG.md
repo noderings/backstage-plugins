@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/noderings/backstage-plugins/compare/v0.1.1...v0.1.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **deps:** require a patched zod and take the safe dependency updates ([#11](https://github.com/noderings/backstage-plugins/issues/11)) ([c57b247](https://github.com/noderings/backstage-plugins/commit/c57b24770556dcca29e13cebac28aa7670eb5ed1))
+* problems found by an end-to-end test against the NodeRings API ([#18](https://github.com/noderings/backstage-plugins/issues/18)) ([f8559ce](https://github.com/noderings/backstage-plugins/commit/f8559ce6b82d50295e2c10915570672dbac52e09))
+
 ## [0.1.1](https://github.com/noderings/backstage-plugins/compare/v0.1.0...v0.1.1) (2026-11-29)
 
 
