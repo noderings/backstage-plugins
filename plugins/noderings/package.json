@@ -1,6 +1,6 @@
 {
   "name": "@noderings/backstage-plugin-noderings",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Backstage frontend plugin for NodeRings: show the NodeRings virtual machines, snapshots and DNS records of catalog entities.",
   "license": "Apache-2.0",
   "main": "src/index.ts",
