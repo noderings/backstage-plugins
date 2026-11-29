@@ -2,3 +2,6 @@ dist
 dist-types
 coverage
 .vscode
+# written by release-please
+CHANGELOG.md
+.release-please-manifest.json
