@@ -12,6 +12,8 @@ DNS records from Backstage Software Templates.
 All three support dry run. See `/create/actions` in your Backstage for the full input schemas
 and examples.
 
+Full guide: <https://docs.noderings.com/docs/client-guides/backstage>
+
 ## Install
 
 ```bash

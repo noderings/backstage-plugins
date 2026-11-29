@@ -17,4 +17,6 @@ yarn add @noderings/backstage-plugin-noderings-common
 Use it in a permission policy, or to build your own UI on the backend routes. See the
 [repository README](https://github.com/noderings/backstage-plugins#readme).
 
+Full guide: <https://docs.noderings.com/docs/client-guides/backstage>
+
 License: Apache-2.0.
