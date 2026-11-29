@@ -1,6 +1,6 @@
 {
   "name": "@noderings/backstage-plugin-scaffolder-backend-module-noderings",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Backstage scaffolder actions for NodeRings: create and delete virtual machines and write DNS records from Software Templates.",
   "license": "Apache-2.0",
   "main": "src/index.ts",
