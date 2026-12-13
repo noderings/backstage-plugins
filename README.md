@@ -232,6 +232,12 @@ yarn tsc && yarn lint:all && yarn test:all  # checks CI runs
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [RELEASING.md](RELEASING.md). NodeRings API docs:
 <https://docs.noderings.com>.
 
+## Links
+
+- Website: [noderings.com](https://noderings.com)
+- Docs: [docs.noderings.com](https://docs.noderings.com)
+- Guide: [docs.noderings.com/docs/client-guides/backstage](https://docs.noderings.com/docs/client-guides/backstage)
+
 ## License
 
 [Apache-2.0](LICENSE)
