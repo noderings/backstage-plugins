@@ -26,11 +26,12 @@ jobs:
           node-version: 24
           cache: yarn
       - run: yarn install --immutable
+      # The same scripts as the local `yarn check` (which also runs the unit tests).
       - run: yarn tsc
-      - run: yarn backstage-cli repo lint
+      - run: yarn lint:all
       - run: yarn prettier:check
       - name: Package metadata is up to date (repo fix --publish)
-        run: yarn backstage-cli repo fix --publish --check
+        run: yarn fix:check
 
   test:
     name: Test (Node.js ${{ matrix.node }})

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Type check, lint and format check before every push. Enable once with `yarn hooks`.
+# The full gate, with the unit tests, is `yarn check`.
+yarn tsc && yarn lint:all && yarn prettier:check
