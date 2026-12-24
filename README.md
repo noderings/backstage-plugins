@@ -38,17 +38,66 @@ All packages share one version.
 ## Install
 
 The packages target Backstage 1.57 and later, with the new frontend and backend systems.
+Install the backend first: the frontend plugin calls `/api/noderings` and needs
+`@noderings/backstage-plugin-noderings-backend`.
+
+### Backend
+
+Install the required backend plugin in `packages/backend`. Add the scaffolder module only if
+you want the Software Template actions:
 
 ```bash
-# frontend (packages/app; feature discovery picks it up)
-yarn --cwd packages/app add @noderings/backstage-plugin-noderings
-# backend
-yarn --cwd packages/backend add @noderings/backstage-plugin-noderings-backend @noderings/backstage-plugin-scaffolder-backend-module-noderings
+# required
+yarn --cwd packages/backend add @noderings/backstage-plugin-noderings-backend
+# optional: Software Template actions
+yarn --cwd packages/backend add @noderings/backstage-plugin-scaffolder-backend-module-noderings
 ```
 
+Register them in `packages/backend/src/index.ts`. The scaffolder module is optional:
+
+```ts
+// packages/backend/src/index.ts
+backend.add(import('@noderings/backstage-plugin-noderings-backend'));
+// optional: Software Template actions
+backend.add(
+  import('@noderings/backstage-plugin-scaffolder-backend-module-noderings'),
+);
+```
+
+### Frontend
+
+Install the frontend plugin in `packages/app`:
+
+```bash
+yarn --cwd packages/app add @noderings/backstage-plugin-noderings
+```
+
+Apps with feature discovery (`app.packages: all` in `app-config.yaml`) pick the plugin up
+automatically. New apps from `@backstage/create-app` use that setting by default, so no
+`App.tsx` change is needed.
+
+If your app does not use feature discovery, add the plugin in `packages/app/src/App.tsx`.
+Keep any plugins and modules your app already lists:
+
+```tsx
+// packages/app/src/App.tsx
+import { createApp } from '@backstage/frontend-defaults';
+import catalogPlugin from '@backstage/plugin-catalog/alpha';
+import nodeRingsPlugin from '@noderings/backstage-plugin-noderings';
+
+export default createApp({
+  features: [catalogPlugin, nodeRingsPlugin],
+});
+```
+
+`nodeRingsPlugin` is the default export of `@noderings/backstage-plugin-noderings`.
+
+### Yarn age gate (optional)
+
+Skip this unless Yarn quarantines a brand-new release that is less than three days old.
 Apps created with `@backstage/create-app` 0.9 or later set `npmMinimalAgeGate: 3d` in
 `.yarnrc.yml`, so Yarn refuses a package version until it is three days old (`The version for
-tag "latest" is quarantined`). To install a fresh release, add the packages to
+tag "latest" is quarantined`). Only then, as an opt-in workaround, add the packages to
 `npmPreapprovedPackages`:
 
 ```yaml
@@ -57,21 +106,6 @@ npmPreapprovedPackages:
   - '@backstage/*'
   - '@noderings/*'
   - noderings
-```
-
-```ts
-// packages/backend/src/index.ts
-backend.add(import('@noderings/backstage-plugin-noderings-backend'));
-backend.add(
-  import('@noderings/backstage-plugin-scaffolder-backend-module-noderings'),
-);
-```
-
-If your app does not use feature discovery (`app.packages: all`), add the plugin to
-`createApp({ features: [...] })`:
-
-```ts
-import nodeRingsPlugin from '@noderings/backstage-plugin-noderings';
 ```
 
 ## Configure
